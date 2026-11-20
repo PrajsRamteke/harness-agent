@@ -19,6 +19,7 @@ import { initWorkspace } from './workspace.js';
 import { initInspector, toggleInspector } from './inspector.js';
 import { initTerminal } from './terminal.js';
 import { initGit, filesHost } from './git.js';
+import { initPorts } from './ports.js';
 import { initFiles, openFiles } from './files.js';
 import { initChanges } from './changes.js';
 import { initLinkChip } from './linkchip.js';
@@ -173,6 +174,7 @@ function boot() {
     onOpenFile: (path, line) => openFiles({ path, line }),
   });
   initGit();
+  initPorts();
   initFiles(filesHost);
   initChanges();
   initLinkChip();

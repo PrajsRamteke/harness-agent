@@ -588,6 +588,12 @@ def list_terminals() -> list[dict[str, Any]]:
     return [s.public() for s in sessions]
 
 
+def shell_pids() -> dict[int, str]:
+    """{shell pid: tab title} — the inspector's Servers list names who started a port."""
+    with _lock:
+        return {s.proc.pid: s.title for s in _sessions.values() if not s.exited}
+
+
 def live_count() -> int:
     """Shells still running (the project switcher shows other pages this count)."""
     with _lock:

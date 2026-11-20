@@ -533,3 +533,189 @@
   .gx-filehead .gx-nums { display: none; }
   .gx-fh-dir { display: none; }
 }
+
+/* Servers (js/ports.js): every port listening on this computer, under the
+   card's rows — this project's first, the rest folded below. One quiet row
+   each: kind tile · localhost:PORT · owner · name · PID; open / copy / stop
+   show on hover (always on touch). Stop asks twice; a stubborn one offers
+   Force quit. */
+.gc-servers {
+  order: 10; /* below the rows and any open form */
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px -8px -8px;
+  padding: 6px 8px 8px;
+  border-top: 1px solid var(--line);
+}
+.gc-servers[hidden] { display: none; }
+.gcs-head { display: flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 4px 0 10px; }
+.gcs-title { font-size: 12px; font-weight: 500; color: var(--text-3); }
+.gcs-count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  background: var(--tile);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 15px;
+  text-align: center;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.gcs-refresh { margin-left: auto; }
+.gcs-refresh.is-spinning .ic { animation: gcs-spin 0.7s linear infinite; }
+@keyframes gcs-spin { to { transform: rotate(360deg); } }
+
+.gcs-list { display: flex; flex-direction: column; gap: 1px; }
+.gcs-others { max-height: 228px; overflow-y: auto; overscroll-behavior: contain; }
+.gcs-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border-radius: var(--r-ctl);
+  transition: background var(--dur-fast);
+}
+.gcs-row:hover, .gcs-row:focus-within, .gcs-row.is-live { background: var(--card-hover); }
+.gcs-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px 6px 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.gcs-main:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--r-ctl); }
+.gcs-ic {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--tile);
+  color: var(--text-2);
+}
+.gcs-ic .ic { width: 14px; height: 14px; }
+.gcs-row:not(.is-other) .gcs-ic { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+.gcs-text { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.gcs-addr {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text);
+  white-space: nowrap;
+}
+.gcs-host { color: var(--text-3); }
+.gcs-addr b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.gcs-tag {
+  margin-left: 6px;
+  padding: 0 4px;
+  border-radius: 4px;
+  border: 1px solid var(--line-2);
+  font-family: var(--font-ui);
+  font-size: 9.5px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 14px;
+  color: var(--text-3);
+  align-self: center;
+}
+.gcs-sub {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 11.5px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.gcs-sub > span { flex: none; }
+.gcs-sub .gcs-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-2); }
+.gcs-owner { color: var(--text-3); }
+.gcs-owner-jarvis, .gcs-owner-job { color: var(--accent); }
+.gcs-dot { opacity: 0.6; }
+.gcs-pid { font-family: var(--font-mono); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+.gcs-pid::before { content: 'PID '; font-family: var(--font-ui); font-size: 10px; letter-spacing: 0.02em; }
+
+/* Actions: hidden until the row is pointed at / focused (always on touch). */
+.gcs-acts { display: flex; align-items: center; gap: 2px; flex: none; padding-right: 4px; opacity: 0; transition: opacity var(--dur-fast); }
+.gcs-row:hover .gcs-acts, .gcs-row:focus-within .gcs-acts, .gcs-row.is-live .gcs-acts { opacity: 1; }
+@media (hover: none) { .gcs-acts { opacity: 1; } }
+.gcs-btn, .gcs-stop, .gcs-lock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 24px;
+  min-width: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: none;
+  color: var(--text-3);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
+}
+.gcs-btn .ic, .gcs-stop .ic, .gcs-lock .ic { width: 13px; height: 13px; flex: none; }
+.gcs-btn:hover, .gcs-btn:focus-visible { background: var(--card-hover); color: var(--text); outline: none; }
+.gcs-lock { opacity: 0.6; cursor: help; }
+.gcs-stop:hover:not(:disabled), .gcs-stop:focus-visible { background: var(--danger-soft); color: var(--danger); outline: none; }
+.gcs-stop.is-armed {
+  padding: 0 8px;
+  border-color: var(--danger-line);
+  background: var(--danger-soft);
+  color: var(--danger);
+  animation: pop 0.14s var(--ease);
+}
+.gcs-stop.is-armed:hover, .gcs-stop.is-armed:focus-visible { background: var(--danger); border-color: var(--danger); color: #fff; }
+.gcs-stop.is-working { color: var(--danger); }
+.gcs-stop .spinner { width: 12px; height: 12px; }
+
+.gcs-empty { display: flex; align-items: center; gap: 8px; margin: 0; padding: 4px 10px 6px; font-size: 12.5px; color: var(--text-3); }
+.gcs-empty .ic { width: 14px; height: 14px; flex: none; }
+
+.gcs-fold {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 28px;
+  margin-top: 4px;
+  padding: 0 6px 0 10px;
+  border: 0;
+  border-radius: var(--r-ctl);
+  background: none;
+  color: var(--text-3);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.gcs-fold:hover, .gcs-fold:focus-visible { background: var(--card-hover); color: var(--text-2); outline: none; }
+.gcs-fold .gcs-chev { display: grid; place-items: center; margin-left: auto; }
+.gcs-fold .gcs-chev .ic { width: 14px; height: 14px; transition: transform var(--dur) var(--ease); }
+.gcs-fold[aria-expanded="false"] .gcs-chev .ic { transform: rotate(-90deg); }
+.gcs-row.is-other .gcs-addr { color: var(--text-2); }
+
+@media (max-width: 560px) {
+  .gcs-btn, .gcs-stop, .gcs-lock { height: 32px; min-width: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gcs-refresh.is-spinning .ic { animation: none; }
+}

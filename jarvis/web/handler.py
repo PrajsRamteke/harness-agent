@@ -743,6 +743,14 @@ class WebHandler(BaseHTTPRequestHandler):
         if path == "/api/tunnel":
             self._send_json(200, self._tunnel_request("status"))
             return
+        if path == "/api/ports":
+            # The git card's Servers list: every listening port (ports_api.py).
+            from . import ports_api
+
+            result = dict(ports_api.list_ports(os.getcwd(), refresh=self._query_str(qs, "refresh") == "1"))
+            result["can_kill"] = self._terminal_allowed()
+            self._send_json(200, result)
+            return
         if path == "/api/git":
             # The inspector's git card: branch, ahead/behind, +/−, editors (git_api.py).
             from . import git_api
@@ -1392,6 +1400,22 @@ class WebHandler(BaseHTTPRequestHandler):
                     # Kept up only to serve the page: its own reply stops like a real stop would.
                     self.bridge.cancel_turn()
             self._send_json(200, result)
+            return
+
+        if path == "/api/ports":
+            # Stop the process on a port. Killing processes is outside the
+            # approval flow, so it follows the terminal's rule: direct visits
+            # only unless "Terminal on the link" is on.
+            from . import ports_api
+
+            op = str(data.get("op") or "")
+            if op == "kill" and not self._terminal_allowed():
+                self._send_json(403, {
+                    "ok": False, "code": "local_only",
+                    "error": "Stopping servers works only on this computer or your own network.",
+                })
+                return
+            self._send_json(200, ports_api.post(op, data, root=os.getcwd()))
             return
 
         if path == "/api/git":
